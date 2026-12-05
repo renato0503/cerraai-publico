@@ -23,9 +23,8 @@ O executável oficial está na página de **Releases**:
 
 | Arquivo | Para que serve |
 | :--- | :--- |
-| `Cerra.AI.exe` | Aplicativo completo (Windows 64 bits). Não precisa instalar. |
-| `Cerra.AI-Instalar-Modelos.bat` | Baixa uma única vez os modelos de IA usados pelo aplicativo. |
-| `SHA256SUMS.txt` | Hash oficial do executável, para conferir a integridade do download. |
+| `Cerra.AI-Setup.exe` | Instalador gráfico oficial para Windows 64 bits (escolhe pasta, perfil de modelos, Modo Voz e instala o Ollama automaticamente). |
+| `SHA256SUMS.txt` | Hash oficial do instalador, para conferir a integridade do download. |
 
 > Este repositório distribui o **executável oficial**. O código-fonte não faz parte desta versão pública.
 
@@ -35,7 +34,8 @@ O executável oficial está na página de **Releases**:
 - **Workspaces isolados** — separe bases por setor ou assunto. Já vêm prontos os cenários de **Contabilidade**, **Oncologia** e **Advocacia Penal**, cada um com sua base de referência e limites éticos.
 - **Privacidade por padrão** — nenhum documento, pergunta ou resposta sai do computador. Sem telemetria, sem login e sem nuvem.
 - **LGPD na prática** — botões de **Relatório LGPD** e **Anonimizar**, que mascaram dados pessoais antes de qualquer processamento pelo modelo, além de trilha de auditoria local.
-- **Modelos locais com roteamento automático** — o aplicativo escolhe o modelo adequado para cada pergunta e mantém a conversa em streaming.
+- **Modelos locais com roteamento automático e System One** — o aplicativo escolhe o modelo adequado para cada pergunta e mantém a conversa em streaming; com Ollama `0.40+`, o `tev1:0.8b` acelera o roteamento e o filtro de tema (`0,4–0,5 s`).
+- **Modo Voz 100% offline em português** — fale pelo microfone (transcrição efêmera com `faster-whisper`) e ouça as respostas em português brasileiro com síntese local via **Piper TTS** em CPU (0 MB de VRAM), incluindo conversa frase a frase.
 - **Painel administrativo e monitor de desempenho** — auditoria, gestão de documentos e métricas de tempo de resposta.
 - **Aplicativo desktop nativo** — janela própria, sem precisar abrir navegador.
 
@@ -53,44 +53,26 @@ Não é necessário ter privilégios de administrador. O aplicativo usa a pasta 
 
 ## Instalação
 
-### 1. Instale o Ollama
+### 1. Baixe e execute o instalador
 
-Baixe e instale o Ollama: <https://ollama.com/download/windows>
+Na página de [Releases](https://github.com/renato0503/cerraai-publico/releases/latest), baixe **`Cerra.AI-Setup.exe`** e dê um duplo clique.
 
-Para conferir se a instalação funcionou, abra o Prompt de Comando e execute:
+Na primeira execução, o Windows pode exibir o aviso **"O Windows protegeu o seu PC"** porque o instalador ainda não tem assinatura digital comercial. Clique em **Mais informações** e depois em **Executar assim mesmo**. Se preferir, confira antes o hash SHA-256 do arquivo (veja [Integridade do download](#integridade-do-download)).
 
-```bat
-ollama --version
-```
+### 2. Escolha a pasta e os componentes
 
-### 2. Baixe o Cerra.AI
+No assistente de instalação você escolhe:
 
-Na página de [Releases](https://github.com/renato0503/cerraai-publico/releases/latest), baixe:
+- **Pasta de destino** (ex.: `D:\Cerra.AI` ou `%LOCALAPPDATA%\Cerra.AI`, sem precisar de privilégios de administrador);
+- **Perfil de modelos de IA**:
+  - **Compacto (~6 GB)** — recomendado para GPUs de até 8 GB (`nomic-embed-text`, `qwen2.5:1.5b`, `gemma3` e `tev1:0.8b`);
+  - **Completo (~20,5 GB)** — adiciona `llama3.1:8b` e `gemma4` para análises mais profundas;
+- **Modo Voz Offline em Português (~520 MB)** — Whisper `small` + voz Piper PT-BR;
+- **Instalação/atualização automática do Ollama (`0.40+`)** e opção de salvar os modelos dentro da pasta escolhida.
 
-- `Cerra.AI.exe`
-- `Cerra.AI-Instalar-Modelos.bat`
+> **Instalação via pendrive:** se houver uma pasta `modelos_offline\` ao lado do `Cerra.AI-Setup.exe`, o instalador copia os modelos direto dela sem precisar baixar da internet.
 
-Coloque os dois arquivos em uma pasta de sua preferência, por exemplo `C:\Cerra.AI`.
-
-### 3. Baixe os modelos de IA (uma única vez)
-
-Com internet disponível, **execute `Cerra.AI-Instalar-Modelos.bat`** e aguarde. Ele baixa:
-
-| Modelo | Tamanho aproximado | Função |
-| :--- | ---: | :--- |
-| `nomic-embed-text` | 0,3 GB | Busca nos documentos |
-| `qwen2.5:1.5b` | 1 GB | Respostas rápidas |
-| `gemma3` | 3,3 GB | Modelo principal (também entende imagens) |
-
-Total: cerca de **4,6 GB**. Depois disso, o Cerra.AI funciona sem internet.
-
-O instalador oferece ainda o **perfil completo** (`llama3.1:8b` e `gemma4`, cerca de 10 GB adicionais), indicado para computadores com GPU de 8 GB ou mais.
-
-### 4. Abra o Cerra.AI
-
-Dê um duplo clique em **`Cerra.AI.exe`**. A janela do aplicativo abre automaticamente.
-
-Na primeira execução, o Windows pode exibir o aviso **"O Windows protegeu o seu PC"** porque o executável ainda não tem assinatura digital comercial. Clique em **Mais informações** e depois em **Executar assim mesmo**. Se preferir, confira antes o hash SHA-256 do arquivo (veja [Integridade do download](#integridade-do-download)).
+Depois da instalação dos modelos, **pode desligar a internet**: o Cerra.AI funciona 100% offline.
 
 ## Como usar
 
@@ -127,22 +109,22 @@ PDF com texto ou digitalizado (OCR), DOCX, XLSX, PPTX, CSV, ODT, HTML, TXT, MD, 
 
 | Conteúdo | Local |
 | :--- | :--- |
-| Conversas, bases vetoriais e configurações | `%LOCALAPPDATA%\Cerra.AI\data` |
-| Logs e auditoria | `%LOCALAPPDATA%\Cerra.AI\logs` |
-| Modelos de IA | Pasta do Ollama (gerenciada pelo próprio Ollama) |
+| Conversas, bases vetoriais e configurações | `<pasta instalada>\data` (ou `%LOCALAPPDATA%\Cerra.AI\data` no executável avulso) |
+| Logs e auditoria | `<pasta instalada>\logs` (ou `%LOCALAPPDATA%\Cerra.AI\logs`) |
+| Modelos de IA | `<pasta instalada>\ollama_models` (se selecionado) ou pasta padrão do Ollama |
 
-Para **fazer backup**, feche o aplicativo e copie a pasta `%LOCALAPPDATA%\Cerra.AI`.
+Para **fazer backup**, feche o aplicativo e copie as pastas `data` e `logs`.
 
-Para **atualizar**, baixe o novo `Cerra.AI.exe`, substitua o arquivo antigo e abra novamente. Seus dados são preservados.
+Para **atualizar**, execute o novo `Cerra.AI-Setup.exe` apontando para a mesma pasta. Seus dados são preservados.
 
-Para **desinstalar**, feche o aplicativo, apague o `Cerra.AI.exe` e a pasta `%LOCALAPPDATA%\Cerra.AI`. Se quiser remover também os modelos, use `ollama rm <modelo>`.
+Para **desinstalar**, use o desinstalador do Windows em **Aplicativos Instalados**. Se quiser remover também os modelos do Ollama, use `ollama rm <modelo>`.
 
 ## Integridade do download
 
-Cada release publica o arquivo `SHA256SUMS.txt`. Para conferir o executável no Windows, abra o PowerShell na pasta do arquivo e execute:
+Cada release publica o arquivo `SHA256SUMS.txt`. Para conferir o instalador no Windows, abra o PowerShell na pasta do arquivo e execute:
 
 ```powershell
-Get-FileHash .\Cerra.AI.exe -Algorithm SHA256
+Get-FileHash .\Cerra.AI-Setup.exe -Algorithm SHA256
 ```
 
 O hash exibido deve ser idêntico ao registrado no `SHA256SUMS.txt` da release.
@@ -176,7 +158,7 @@ O Cerra.AI combina componentes que rodam inteiramente na máquina do usuário:
 - FastAPI e Uvicorn no backend local
 - SQLite para conversas e configurações
 - pywebview para a janela desktop nativa
-- RapidOCR e faster-whisper para OCR e transcrição offline
+- RapidOCR, faster-whisper e Piper TTS para OCR, transcrição e síntese de voz 100% offline
 
 ## Escopo e limitações desta versão
 
@@ -198,4 +180,4 @@ Não anexe documentos com dados pessoais reais nas issues.
 
 ## Licença
 
-Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE) e [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

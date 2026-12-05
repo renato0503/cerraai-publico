@@ -1,1 +1,1 @@
-f016ec895e21ef47fa73b026974b8fb26b7efbe4becdfedc50e663cb0b6a81e6  Cerra.AI.exe
+9b8891639a580eda3c4c3fc8dae7a9b65fc20e40981d319c4a2fca3ab8ebe308  Cerra.AI-Setup.exe
